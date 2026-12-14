@@ -1013,3 +1013,35 @@ button.secondary.is-loading::after { color: var(--fg); }
 :root[data-theme="dark"] .dropzone:focus-within {
   background: color-mix(in oklab, var(--accent) 8%, var(--surface));
 }
+
+/* Confusion matrix block */
+.confusion-wrap {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
+}
+
+.confusion-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.confusion-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.confusion-metrics {
+  display: flex;
+  gap: 8px;
+}
+
+.confusion-note {
+  margin: 6px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+}

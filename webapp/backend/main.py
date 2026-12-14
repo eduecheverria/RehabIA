@@ -422,6 +422,10 @@ def cluster_compare(req: ClusterRequest):
     bacav_times = time_full[np.clip(markers_bacav, 0, last)].tolist() if n_bv else []
     km_times = time_full[np.clip(onsets_km, 0, last)].tolist() if n_km else []
 
+    confusion = processing.confusion_window_level(
+        times, labels == burst_cluster, np.asarray(bacav_times), req.tolerance_s
+    )
+
     return {
         "feature_x": req.feature_x,
         "feature_y": req.feature_y,
@@ -434,6 +438,7 @@ def cluster_compare(req: ClusterRequest):
         "centroids": centroids.tolist(),
         "bacav_times": bacav_times,
         "kmeans_times": km_times,
+        "confusion": confusion,
         "metrics": {
             "n_bacav": n_bv,
             "n_kmeans": n_km,

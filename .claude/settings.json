@@ -9,7 +9,17 @@
       "WebFetch(domain:www.researchgate.net)",
       "WebFetch(domain:github.com)",
       "Bash(python3 -c ' *)",
-      "Bash(pip install *)"
+      "Bash(pip install *)",
+      "Bash(git push *)",
+      "Bash(git rm *)",
+      "Bash(git add *)",
+      "Bash(git commit -q -m 'fix: untrack Windows-breaking and bytecode junk files *)",
+      "Bash(netstat -ano)",
+      "Bash(curl -s -o /dev/null -w \"GET /  %{http_code}\\\\n\" http://localhost:8000/)",
+      "Bash(uvicorn webapp.backend.main:app --port 8000)",
+      "Bash(curl -s -o /dev/null -w \"GET /                %{http_code}\\\\n\" http://localhost:8000/)",
+      "Bash(curl -s -o /dev/null -w \"GET /static/app.js    %{http_code}\\\\n\" http://localhost:8000/static/app.js)",
+      "Bash(curl -s -o /dev/null -w \"GET /static/style.css %{http_code}\\\\n\" http://localhost:8000/static/style.css)"
     ]
   }
 }

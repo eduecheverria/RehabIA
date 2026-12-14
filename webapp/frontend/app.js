@@ -643,6 +643,7 @@ async function runCluster() {
 
     plotClusterScatter(data);
     plotClusterTimeline(data);
+    plotConfusion(data.confusion);
     setStep(5, `${m.precision}% / ${m.recall}%`, "done");
   } catch (e) {
     showError("cluster-error", e.message);
@@ -713,6 +714,42 @@ function plotClusterTimeline(data) {
     xaxis: { ...L.xaxis, title: { text: "Tiempo (s)", font: { size: 11 } } },
     yaxis: { ...L.yaxis, tickvals: [0, 1], ticktext: ["K-Means", "BacAv"], range: [-0.5, 1.5] },
     showlegend: false,
+  }, PLOT_CONFIG);
+}
+
+function plotConfusion(cm) {
+  if (!cm) return;
+  $("confusion-wrap").hidden = false;
+  $("chip-agreement").textContent = `${cm.agreement}%`;
+  $("chip-kappa").textContent = cm.kappa;
+
+  // Filas = BacAv (Reposo, Burst) ; Columnas = K-Means (Reposo, Burst)
+  // z[fila][col]:  [[tn, fp], [fn, tp]]
+  const z = [[cm.tn, cm.fp], [cm.fn, cm.tp]];
+  const total = cm.n_windows || 1;
+  const labelText = z.map((row) =>
+    row.map((v) => `${v.toLocaleString("es-419")}<br>${(v / total * 100).toFixed(1)}%`)
+  );
+
+  const L = plotLayout();
+  Plotly.newPlot("confusion-plot", [{
+    type: "heatmap",
+    z,
+    x: ["Reposo", "Burst"],
+    y: ["Reposo", "Burst"],
+    text: labelText,
+    texttemplate: "%{text}",
+    textfont: { size: 13 },
+    hovertemplate: "BacAv=%{y} · K-Means=%{x}<br>%{z} ventanas<extra></extra>",
+    colorscale: [[0, L.plot_bgcolor], [1, themeAccents().ACCENT]],
+    showscale: false,
+    xgap: 3, ygap: 3,
+  }], {
+    ...L,
+    margin: { l: 90, r: 20, t: 40, b: 50 },
+    title: { text: "BacAv (filas) vs K-Means (columnas)", font: { size: 12.5 }, x: 0.01 },
+    xaxis: { ...L.xaxis, title: { text: "K-Means", font: { size: 11 } }, side: "bottom" },
+    yaxis: { ...L.yaxis, title: { text: "BacAv", font: { size: 11 } }, autorange: "reversed" },
   }, PLOT_CONFIG);
 }
 

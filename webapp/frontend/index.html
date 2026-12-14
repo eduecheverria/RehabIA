@@ -310,6 +310,23 @@
               </div>
             </div>
             <div id="cluster-timeline" class="plot" style="height:180px"></div>
+
+            <div class="confusion-wrap" id="confusion-wrap" hidden>
+              <div class="confusion-head">
+                <h3>Matriz de acuerdo (a nivel de ventana)</h3>
+                <div class="confusion-metrics">
+                  <span class="chip signal"><b id="chip-agreement">—</b> acuerdo</span>
+                  <span class="chip accent">κ <b id="chip-kappa">—</b></span>
+                </div>
+              </div>
+              <div id="confusion-plot" class="plot" style="height:300px"></div>
+              <p class="info confusion-note">
+                Cada ventana (50&nbsp;ms) se etiqueta <i>burst</i>/<i>reposo</i> por cada método;
+                una ventana es "BacAv burst" si cae a ±tolerancia de un onset BacAv.
+                El <b>acuerdo</b> es el % de ventanas donde ambos coinciden; <b>κ (kappa)</b> corrige
+                por azar (0 = azar, 1 = acuerdo perfecto).
+              </p>
+            </div>
           </div>
         </div>
       </section>

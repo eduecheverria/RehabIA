@@ -191,3 +191,38 @@ def compare_onsets(markers_a, markers_b, srate, tol_s=0.2):
         return 0
     b = np.asarray(markers_b)
     return int(sum(1 for m in markers_a if np.any(np.abs(b - m) / srate <= tol_s)))
+
+
+def confusion_window_level(times, kmeans_burst_mask, bacav_marker_times, tol_s=0.2):
+    """Matriz de confusión a nivel de ventana: acuerdo BacAv vs K-Means.
+
+    Cada ventana se etiqueta 'burst' o 'reposo' según cada método:
+    - K-Means: directo del clustering (`kmeans_burst_mask`).
+    - BacAv:   la ventana es 'burst' si su centro cae a ±tol_s de algún onset BacAv.
+
+    Devuelve dict con tp/fp/fn/tn (filas=BacAv, cols=K-Means), acuerdo % y
+    Cohen's kappa (corrige por azar — clave porque domina la clase 'reposo').
+    """
+    n = len(times)
+    if len(bacav_marker_times):
+        dmin = np.min(np.abs(times[:, None] - np.asarray(bacav_marker_times)[None, :]), axis=1)
+        bacav_burst = dmin <= tol_s
+    else:
+        bacav_burst = np.zeros(n, dtype=bool)
+
+    km = np.asarray(kmeans_burst_mask, dtype=bool)
+    tp = int(np.sum(bacav_burst & km))     # ambos burst
+    fp = int(np.sum(~bacav_burst & km))    # K-Means burst, BacAv reposo
+    fn = int(np.sum(bacav_burst & ~km))    # BacAv burst, K-Means reposo
+    tn = int(np.sum(~bacav_burst & ~km))   # ambos reposo
+
+    po = (tp + tn) / n if n else 0.0
+    pe = (((tp + fn) * (tp + fp) + (fp + tn) * (fn + tn)) / (n * n)) if n else 0.0
+    kappa = (po - pe) / (1 - pe) if (1 - pe) != 0 else 0.0
+
+    return {
+        "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+        "n_windows": n,
+        "agreement": round(po * 100, 1),
+        "kappa": round(kappa, 3),
+    }
